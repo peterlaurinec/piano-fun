@@ -10,7 +10,7 @@ import { BackgroundRender } from "./BackgroundRender.js"
 import { MeasureLinesRender } from "./MeasureLinesRender.js"
 import { ProgressBarRender } from "./ProgressBarRender.js"
 import { getSetting, setSettingCallback } from "../settings/Settings.js"
-import { isBlack } from "../Util.js"
+import { isBlack, getRoliNoteColor } from "../Util.js"
 import { getTrackColor, isTrackDrawn } from "../player/Tracks.js"
 import { getPlayerState } from "../player/Player.js"
 import { InSongTextRenderer } from "./InSongTextRenderer.js"
@@ -275,8 +275,8 @@ export class Render {
 			fillStyle: note.fillStyle
 				? note.fillStyle
 				: isKeyBlack
-				? getTrackColor(note.track).black
-				: getTrackColor(note.track).white,
+				? getRoliNoteColor(note.noteNumber).black
+				: getRoliNoteColor(note.noteNumber).white,
 			currentTime: time,
 			isBlack: isKeyBlack,
 			noteDims: noteDims,

@@ -133,9 +133,35 @@ function iOS() {
 	)
 }
 
+// ROLI Piano M rainbow color scheme — indexed by pitch class (C=0 … B=11)
+const ROLI_COLORS = [
+	{ white: "#FF3B30", black: "#CC2020" }, // C  — red
+	{ white: "#FF6820", black: "#CC4010" }, // C# — red-orange
+	{ white: "#FF9500", black: "#CC7000" }, // D  — orange
+	{ white: "#FFB800", black: "#CC9000" }, // D# — amber
+	{ white: "#FFCC00", black: "#CCA000" }, // E  — yellow
+	{ white: "#34C759", black: "#229944" }, // F  — green
+	{ white: "#1AC2A1", black: "#0E9A81" }, // F# — teal
+	{ white: "#5AC8FA", black: "#3AAAD0" }, // G  — cyan
+	{ white: "#2CA3FC", black: "#1A7FCC" }, // G# — azure
+	{ white: "#007AFF", black: "#0055CC" }, // A  — blue
+	{ white: "#5A3DE8", black: "#3D22C0" }, // A# — blue-purple
+	{ white: "#AF52DE", black: "#8830B8" }  // B  — purple
+]
+
+/**
+ * Returns the ROLI color pair {white, black} for the given internal note number (0-87).
+ * Internal note numbers are offset by +21 from standard MIDI note numbers.
+ */
+function getRoliNoteColor(noteNumber) {
+	const pitchClass = (noteNumber + 21) % 12
+	return ROLI_COLORS[pitchClass]
+}
+
 export {
 	formatTime,
 	isBlack,
+	getRoliNoteColor,
 	sum,
 	drawRoundRect,
 	replaceAllString,

@@ -1,7 +1,7 @@
 import { CONST } from "../data/CONST.js"
 import { DomHelper } from "../ui/DomHelper.js"
 import { getSetting } from "../settings/Settings.js"
-import { isBlack, replaceAllString } from "../Util.js"
+import { isBlack, getRoliNoteColor, replaceAllString } from "../Util.js"
 /**
  * Class to render the piano (and the colored keys played on the piano)
  */
@@ -184,7 +184,7 @@ export class PianoRender {
 		) {
 			let dims = this.renderDimensions.getKeyDimensions(i)
 			if (!isBlack(i)) {
-				this.drawWhiteKey(ctxWhite, dims, "rgba(255,255,255,1)")
+				this.drawWhiteKey(ctxWhite, dims, getRoliNoteColor(i).white)
 			}
 		}
 	}
@@ -197,7 +197,7 @@ export class PianoRender {
 		) {
 			let dims = this.renderDimensions.getKeyDimensions(i)
 			if (isBlack(i)) {
-				this.drawBlackKey(ctxBlack, dims, "black", true)
+				this.drawBlackKey(ctxBlack, dims, getRoliNoteColor(i).black, false)
 			}
 		}
 	}
@@ -277,8 +277,9 @@ export class PianoRender {
 				this.renderDimensions.windowWidth / 2,
 				this.renderDimensions.whiteKeyHeight
 			)
-			this.keyGradient.addColorStop(0, "rgba(0,0,0,1)")
-			this.keyGradient.addColorStop(1, "rgba(255,255,255,0.5)")
+			this.keyGradient.addColorStop(0, "rgba(0,0,0,0.45)")
+			this.keyGradient.addColorStop(0.35, "rgba(0,0,0,0.1)")
+			this.keyGradient.addColorStop(1, "rgba(255,255,255,0.12)")
 		}
 		return this.keyGradient
 	}
