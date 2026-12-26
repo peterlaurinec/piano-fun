@@ -104,15 +104,9 @@ class Player {
 		}
 	}
 	getCurrentTrackInstrument(trackIndex) {
-		let i = 0
-		let noteSeq = this.song.getNoteSequence()
-		let nextNote = noteSeq[i]
-		while (nextNote.track != trackIndex && i < noteSeq.length - 1) {
-			i++
-			nextNote = noteSeq[i]
-		}
-		if (nextNote.track == trackIndex) {
-			return nextNote.instrument
+		const track = this.song.activeTracks[trackIndex]
+		if (track && track.notes.length) {
+			return track.notes[0].instrument
 		}
 	}
 
