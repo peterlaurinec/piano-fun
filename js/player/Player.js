@@ -15,6 +15,8 @@ import { Notification } from "../ui/Notification.js"
 
 const LOOK_AHEAD_TIME = 0.2
 const LOOK_AHEAD_TIME_WHEN_PLAYALONG = 0.02
+//How long to keep the audio device open after the last sound while paused
+const SUSPEND_AUDIO_AFTER = 30000
 
 class Player {
 	constructor() {
@@ -405,6 +407,29 @@ class Player {
 		console.log("Pausing Song")
 		this.pauseTime = this.getTime()
 		this.paused = true
+		this.suspendAudioWhenIdle()
+	}
+
+	/**
+	 * A running AudioContext keeps the audio thread and device awake even when silent.
+	 * resume() and createContinuousNote() start it again.
+	 */
+	suspendAudioWhenIdle() {
+		window.clearTimeout(this.suspendTimeout)
+		this.suspendTimeout = window.setTimeout(() => {
+			if (!this.paused) return
+			if (this.isAudioInUse()) {
+				this.suspendAudioWhenIdle()
+				return
+			}
+			this.audioPlayer.suspend()
+		}, SUSPEND_AUDIO_AFTER)
+	}
+	isAudioInUse() {
+		return (
+			this.audioPlayer.audioNotes.size > 0 ||
+			Object.keys(this.inputActiveNotes).length > 0
+		)
 	}
 
 	playNote(note) {
@@ -474,6 +499,9 @@ class Player {
 		this.inputPlayedNotes.push(this.inputActiveNotes[noteNumber])
 
 		delete this.inputActiveNotes[noteNumber]
+		if (this.paused) {
+			this.suspendAudioWhenIdle()
+		}
 	}
 }
 const thePlayer = new Player()
