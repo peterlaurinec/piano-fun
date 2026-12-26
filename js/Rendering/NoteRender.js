@@ -416,32 +416,27 @@ export class NoteRender {
 	}
 
 	doNotePath(renderInfo, overWriteParams) {
-		if (!overWriteParams) {
-			overWriteParams = {}
-		}
-		for (let key in renderInfo) {
-			if (!overWriteParams.hasOwnProperty(key)) {
-				overWriteParams[key] = renderInfo[key]
-			}
+		//Runs several times per visible note and frame, so avoid copying renderInfo.
+		let { x, y, w, h } = renderInfo
+		if (overWriteParams) {
+			if (overWriteParams.x !== undefined) x = overWriteParams.x
+			if (overWriteParams.y !== undefined) y = overWriteParams.y
+			if (overWriteParams.w !== undefined) w = overWriteParams.w
+			if (overWriteParams.h !== undefined) h = overWriteParams.h
 		}
 		if (getSetting("roundedNotes") || getSetting("noteBorderRadius") > 0) {
 			drawRoundRect(
 				this.ctx,
-				overWriteParams.x,
-				overWriteParams.y,
-				overWriteParams.w,
-				overWriteParams.h,
-				overWriteParams.rad,
+				x,
+				y,
+				w,
+				h,
+				renderInfo.rad,
 				getSetting("roundedNotes")
 			)
 		} else {
 			this.ctx.beginPath()
-			this.ctx.rect(
-				overWriteParams.x,
-				overWriteParams.y,
-				overWriteParams.w,
-				overWriteParams.h
-			)
+			this.ctx.rect(x, y, w, h)
 			this.ctx.closePath()
 		}
 	}
