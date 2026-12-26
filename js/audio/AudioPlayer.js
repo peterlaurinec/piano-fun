@@ -5,7 +5,7 @@ import {
 	createContinuousAudioNote,
 	createCompleteAudioNote
 } from "./AudioNote.js"
-import { getBufferForNote } from "./Buffers.js"
+import { getBufferForNote, hasBuffer } from "./Buffers.js"
 
 export class AudioPlayer {
 	constructor() {
@@ -129,26 +129,21 @@ export class AudioPlayer {
 		request2.send()
 	}
 	async loadInstrumentsForSong(currentSong) {
-		if (!this.buffers.hasOwnProperty(this.soundfontName)) {
-			this.buffers[this.soundfontName] = {}
-		}
-
 		let instrumentsOfSong = currentSong.getAllInstruments()
 
 		//filter instruments we've loaded already and directly map onto promise
 		let neededInstruments = instrumentsOfSong
 			.filter(
 				instrument =>
-					!this.buffers[this.soundfontName].hasOwnProperty(instrument)
+					!hasBuffer(
+						//percussion always comes from this soundfont
+						instrument == "percussion" ? "FluidR3_GM" : this.soundfontName,
+						instrument
+					)
 			)
 			.map(instrument =>
 				SoundfontLoader.loadInstrument(instrument, this.soundfontName)
 			)
-		if (instrumentsOfSong.includes("percussion")) {
-			neededInstruments.push(
-				SoundfontLoader.loadInstrument("percussion", "FluidR3_GM")
-			)
-		}
 		if (neededInstruments.length == 0) {
 			return Promise.resolve()
 		}
