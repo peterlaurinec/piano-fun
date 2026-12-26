@@ -32,6 +32,8 @@ export class SoundfontLoader {
 				let newData = replaceAllString(data, "Soundfont", soundfontName)
 				scr.text = newData
 				document.body.appendChild(scr)
+				//It already ran. Removing it lets the browser free its source text.
+				scr.remove()
 			})
 			.catch(function (error) {
 				console.error("Error fetching soundfont: \n", error)
@@ -83,6 +85,8 @@ export class SoundfontLoader {
 							)
 						)
 					}
+					//Only needed for decoding
+					delete MIDI[soundfontName][instrument]
 				}
 			}
 		}
