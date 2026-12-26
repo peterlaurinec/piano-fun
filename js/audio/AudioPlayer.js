@@ -13,7 +13,8 @@ export class AudioPlayer {
 
 		this.context = new AudioContext()
 		this.buffers = {}
-		this.audioNotes = []
+		//Notes that are scheduled or playing
+		this.audioNotes = new Set()
 		this.soundfontName = "MusyngKite"
 
 		this.loadMetronomeSounds()
@@ -76,7 +77,11 @@ export class AudioPlayer {
 			this.context,
 			buffer
 		)
-		this.audioNotes.push(audioNote)
+		//Silent notes have no gain node and are never started, so they'd never end.
+		if (audioNote.gainNodeController) {
+			audioNote.onRelease = () => this.audioNotes.delete(audioNote)
+			this.audioNotes.add(audioNote)
+		}
 	}
 
 	playBeat(time, newMeasure) {

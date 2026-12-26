@@ -8,6 +8,17 @@ class AudioNote {
 	constructor(context, buffer) {
 		this.source = context.createBufferSource()
 		this.source.buffer = buffer
+		this.source.onended = () => this.release()
+	}
+
+	release() {
+		this.source.disconnect()
+		if (this.gainNodeController) {
+			this.getGainNode().disconnect()
+		}
+		if (this.onRelease) {
+			this.onRelease()
+		}
 	}
 
 	connectSource(context, gainNode) {
