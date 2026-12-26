@@ -284,7 +284,7 @@ export class Song {
 		for (let i = 0; i < notes.length; i++) {
 			let note = notes[i]
 			if (note.type == "noteOn") {
-				Song.findOffNote(i, notes.slice(0))
+				Song.findOffNote(i, notes)
 			}
 		}
 	}
