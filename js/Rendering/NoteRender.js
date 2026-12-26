@@ -66,6 +66,14 @@ export class NoteRender {
 		this.drawInputNotes(inputActiveNotes, inputPlayedNotes)
 	}
 
+	hasParticles() {
+		return (
+			this.noteParticleRender.particles.size > 0 ||
+			this.pianoParticleRender.particles.white.size > 0 ||
+			this.pianoParticleRender.particles.black.size > 0
+		)
+	}
+
 	drawSustainedNotes(renderInfoByTrackMap, time) {
 		Object.keys(renderInfoByTrackMap).forEach(trackIndex => {
 			let notesRenderInfoBlack = renderInfoByTrackMap[trackIndex].black

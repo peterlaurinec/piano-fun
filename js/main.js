@@ -61,6 +61,7 @@ async function init() {
 	render = new Render()
 	ui = new UI(render)
 	listeners = new InputListeners(ui, render)
+	addRenderWakeListeners()
 	renderLoop()
 
 	loadStartingSong()
@@ -71,9 +72,56 @@ async function init() {
 }
 
 let render
+//While nothing moves we still redraw at this interval, so state changes
+//that don't come from an input event (e.g. a song that finished loading) show up.
+const IDLE_RENDER_INTERVAL = 250
+let lastRenderTimestamp = -Infinity
+let lastRenderedTime
+
 function renderLoop() {
-	render.render(getPlayerState())
 	window.requestAnimationFrame(renderLoop)
+
+	const now = window.performance.now()
+	const state = getPlayerState()
+	if (isIdle(state) && now - lastRenderTimestamp < IDLE_RENDER_INTERVAL) {
+		return
+	}
+	lastRenderTimestamp = now
+	lastRenderedTime = state.time
+	render.render(state)
+}
+
+function isIdle(state) {
+	const player = getPlayer()
+	return (
+		player.paused &&
+		player.scrolling == 0 &&
+		//time is NaN until a song is loaded
+		Object.is(state.time, lastRenderedTime) &&
+		!render.isAnimating(state)
+	)
+}
+
+function renderNextFrame() {
+	lastRenderTimestamp = -Infinity
+}
+function addRenderWakeListeners() {
+	;[
+		"pointermove",
+		"pointerdown",
+		"pointerup",
+		"touchmove",
+		"click",
+		"input",
+		"keydown",
+		"wheel",
+		"resize"
+	].forEach(eventName =>
+		window.addEventListener(eventName, renderNextFrame, {
+			capture: true,
+			passive: true
+		})
+	)
 }
 async function loadStartingSong() {
 	const domain = window.location.href

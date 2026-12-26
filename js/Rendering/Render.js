@@ -170,6 +170,28 @@ export class Render {
 		}
 	}
 	/**
+	 * Whether anything on screen moves independently of the song's time.
+	 * @param {Object} playerState
+	 */
+	isAnimating(playerState) {
+		return (
+			Object.keys(playerState.inputActiveNotes).length > 0 ||
+			this.isPlayedInputNoteVisible(playerState) ||
+			this.noteRender.hasParticles() ||
+			this.overlayRender.overlays.length > 0
+		)
+	}
+	isPlayedInputNoteVisible(playerState) {
+		//Notes are added on release, so the last one is the last to leave the screen.
+		const lastNote =
+			playerState.inputPlayedNotes[playerState.inputPlayedNotes.length - 1]
+		return (
+			lastNote != undefined &&
+			playerState.ctxTime * 1000 - lastNote.offTime <
+				2 * this.renderDimensions.getMilisecondsDisplayedAfter() + 1000
+		)
+	}
+	/**
 	 * Returns current time adjusted for the render-offset from the settings
 	 * @param {Object} playerState
 	 */
