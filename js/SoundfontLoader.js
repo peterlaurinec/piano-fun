@@ -132,6 +132,11 @@ export class SoundfontLoader {
 	}
 	static getBase64Buffer(str) {
 		let base64 = str.split(",")[1]
-		return Base64Binary.decodeArrayBuffer(base64)
+		const binary = window.atob(base64)
+		const bytes = new Uint8Array(binary.length)
+		for (let i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i)
+		}
+		return bytes.buffer
 	}
 }
