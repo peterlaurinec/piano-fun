@@ -17,7 +17,12 @@ import { getMidiHandler } from "../MidiInputHandler.js"
  *  Directly changes values in the track objects
  */
 
+let instrumentNameIntervals = []
+
 export const createTrackDivs = () => {
+	//The divs of the previous song are replaced, so stop updating them.
+	instrumentNameIntervals.forEach(interval => window.clearInterval(interval))
+	instrumentNameIntervals = []
 	return Object.keys(getTracks()).map(trackId => createTrackDiv(trackId))
 }
 
@@ -76,12 +81,14 @@ export const createTrackDiv = trackId => {
 	)
 	instrumentName.innerHTML = currentInstrument
 
-	window.setInterval(
-		() =>
-			(instrumentName.innerHTML = getPlayer().getCurrentTrackInstrument(
-				trackObj.index
-			)),
-		2000
+	instrumentNameIntervals.push(
+		window.setInterval(
+			() =>
+				(instrumentName.innerHTML = getPlayer().getCurrentTrackInstrument(
+					trackObj.index
+				)),
+			2000
+		)
 	)
 
 	let btnGrp = DomHelper.createButtonGroup(false)

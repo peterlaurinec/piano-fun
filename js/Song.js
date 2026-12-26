@@ -236,7 +236,7 @@ export class Song {
 		})
 	}
 	getNoteSequence() {
-		if (!this.notesSequence) {
+		if (!this.noteSequence) {
 			let tracks = []
 			for (let t in this.activeTracks) [tracks.push(this.activeTracks[t].notes)]
 
