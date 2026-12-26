@@ -12,7 +12,7 @@ import { ProgressBarRender } from "./ProgressBarRender.js"
 import { getSetting, setSettingCallback } from "../settings/Settings.js"
 import { isBlack, getRoliNoteColor } from "../Util.js"
 import { getTrackColor, isTrackDrawn } from "../player/Tracks.js"
-import { getPlayerState } from "../player/Player.js"
+import { getPlayer, getPlayerState } from "../player/Player.js"
 import { InSongTextRenderer } from "./InSongTextRenderer.js"
 
 const DEBUG = true
@@ -94,6 +94,10 @@ export class Render {
 	 */
 	render(playerState) {
 		this.playerState = playerState
+		//Twice the displayed time plus a second, so notes are off screen for sure.
+		getPlayer().clearOldPlayedInputNotes(
+			2 * this.renderDimensions.getMilisecondsDisplayedAfter() + 1000
+		)
 		this.ctx.clearRect(
 			0,
 			0,

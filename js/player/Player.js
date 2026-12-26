@@ -240,8 +240,6 @@ class Player {
 		//Setting doesnt exist yet. Pitch detection is too bad for a whole piano.
 		this.addMicInputNotes()
 
-		this.clearOldPlayedInputNotes()
-
 		//cap max updaterate.
 		if (delta < 0.0069) {
 			this.requestNextTick()
@@ -329,8 +327,24 @@ class Player {
 		})
 	}
 
-	clearOldPlayedInputNotes() {
-		//TODO - Clear those that arent displayed anymore.. And/Or save them somewhere for playback.
+	/**
+	 * Drops played input notes that were released more than maxAge ago.
+	 * Notes are added on release, so the array is ordered by offTime.
+	 *
+	 * @param {Number} maxAge in milliseconds
+	 */
+	clearOldPlayedInputNotes(maxAge) {
+		const oldestOffTime = this.audioPlayer.getContextTime() * 1000 - maxAge
+		let toRemove = 0
+		while (
+			toRemove < this.inputPlayedNotes.length &&
+			this.inputPlayedNotes[toRemove].offTime < oldestOffTime
+		) {
+			toRemove++
+		}
+		if (toRemove > 0) {
+			this.inputPlayedNotes.splice(0, toRemove)
+		}
 	}
 
 	addMicInputNotes() {
